@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  settings  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("Users")
+}
+
+model Folder {
+  id        String    @id @default(uuid())
+  name      String
+  parentId  String?   @map("parent_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  channels  Channel[]
+  parent    Folder?   @relation("FolderToFolder", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]  @relation("FolderToFolder")
+
+  @@map("Folders")
+}
+
+model Channel {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  folderId    String?     @map("folder_id")
+  isSecret    Boolean     @default(false) @map("is_secret")
+  isArchived  Boolean     @default(false) @map("is_archived")
+  isPinned    Boolean     @default(false) @map("is_pinned")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @default(now()) @updatedAt @map("updated_at")
+  folder      Folder?     @relation(fields: [folderId], references: [id])
+  draftMemos  DraftMemo[]
+  memos       Memo[]
+
+  @@index([folderId], map: "idx_channels_folder_id")
+  @@index([isPinned], map: "idx_channels_is_pinned")
+  @@map("Channels")
+}
+
+model Memo {
+  id            String           @id @default(uuid())
+  channelId     String           @map("channel_id")
+  content       String
+  type          String
+  metadata      Json?
+  originalId    String?          @map("original_id")
+  isRememo      Boolean          @default(false) @map("is_rememo")
+  isHidden      Boolean          @default(false) @map("is_hidden")
+  isSecret      Boolean          @default(false) @map("is_secret")
+  hasAttachment Boolean          @default(false) @map("has_attachment")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at")
+  bookmarks     Bookmark[]
+  draftMemos    DraftMemo[]
+  attachments   MemoAttachment[]
+  tags          MemoTag[]
+  original      Memo?            @relation("ReMemo", fields: [originalId], references: [id])
+  rememos       Memo[]           @relation("ReMemo")
+  channel       Channel          @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([channelId], map: "idx_memos_channel_id")
+  @@index([type], map: "idx_memos_type")
+  @@index([originalId], map: "idx_memos_original_id")
+  @@index([isRememo], map: "idx_memos_is_rememo")
+  @@index([isHidden], map: "idx_memos_is_hidden")
+  @@map("Memos")
+}
+
+model Attachment {
+  id           String           @id @default(uuid())
+  type         String
+  source       String?
+  title        String?
+  summary      String?
+  size         Int?
+  mimeType     String?          @map("mime_type")
+  status       String
+  errorMessage String?          @map("error_message")
+  metadata     Json?
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @default(now()) @updatedAt @map("updated_at")
+  memos        MemoAttachment[]
+
+  @@index([source], map: "idx_attachments_source")
+  @@index([type], map: "idx_attachments_type")
+  @@index([status], map: "idx_attachments_status")
+  @@map("Attachments")
+}
+
+model MemoAttachment {
+  memoId       String     @map("memo_id")
+  attachmentId String     @map("attachment_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  memo         Memo       @relation(fields: [memoId], references: [id], onDelete: Cascade)
+
+  @@id([memoId, attachmentId])
+  @@map("MemoAttachments")
+}
+
+model DraftMemo {
+  id             String   @id @default(uuid())
+  channelId      String   @map("channel_id")
+  content        String
+  type           String
+  metadata       Json?
+  originalId     String?  @map("original_id")
+  isRememo       Boolean  @default(false) @map("is_rememo")
+  hasAttachment  Boolean  @default(false) @map("has_attachment")
+  approvalStatus String   @default("pending") @map("approval_status")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+  original       Memo?    @relation(fields: [originalId], references: [id])
+  channel        Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([channelId], map: "idx_draft_memos_channel_id")
+  @@index([approvalStatus], map: "idx_draft_memos_approval_status")
+  @@index([type], map: "idx_draft_memos_type")
+  @@index([originalId], map: "idx_draft_memos_original_id")
+  @@map("DraftMemos")
+}
+
+model PromptTemplate {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  expandedText String   @map("expanded_text")
+  isBuiltIn    Boolean  @default(false) @map("is_built_in")
+  category     String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([name], map: "idx_prompt_templates_name")
+  @@index([isBuiltIn], map: "idx_prompt_templates_is_built_in")
+  @@map("PromptTemplates")
+}
+
+model PromptSnippet {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  expandedText String   @map("expanded_text")
+  isBuiltIn    Boolean  @default(false) @map("is_built_in")
+  category     String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([name], map: "idx_prompt_snippets_name")
+  @@index([isBuiltIn], map: "idx_prompt_snippets_is_built_in")
+  @@map("PromptSnippets")
+}
+
+model LLM {
+  id              String               @id @default(uuid())
+  displayName     String               @map("display_name")
+  provider        String
+  modelName       String               @map("model_name")
+  apiKeyName      String?              @map("api_key_name")
+  endpoint        String?
+  systemMessage   String?              @map("system_message")
+  maxInputTokens  Int                  @default(32768) @map("max_input_tokens")
+  maxOutputTokens Int                  @default(8092) @map("max_output_tokens")
+  settings        Json
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @default(now()) @updatedAt @map("updated_at")
+  executions      AssistantExecution[]
+
+  @@map("Models")
+}
+
+model MemoTag {
+  memoId    String   @map("memo_id")
+  tagId     String   @map("tag_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  memo      Memo     @relation(fields: [memoId], references: [id], onDelete: Cascade)
+
+  @@id([memoId, tagId])
+  @@map("MemoTags")
+}
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  memoId    String   @map("memo_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  memo      Memo     @relation(fields: [memoId], references: [id], onDelete: Cascade)
+
+  @@map("Bookmarks")
+}
+
+model AssistantExecution {
+  id                 String   @id @default(uuid())
+  llmId              String   @map("llm_id")
+  rawInput           String   @map("raw_input")
+  parameters         Json?
+  memoReferences     Json?    @map("memo_references")
+  request            Json?
+  response           Json?
+  inputTokens        Int?     @map("input_tokens")
+  outputTokens       Int?     @map("output_tokens")
+  totalTokens        Int?     @map("total_tokens")
+  executionTimeMs    Int?     @map("execution_time_ms")
+  generationSettings Json?    @map("generation_settings")
+  status             String
+  errorMessage       String?  @map("error_message")
+  createdAt          DateTime @default(now()) @map("created_at")
+  llm                LLM      @relation(fields: [llmId], references: [id], onDelete: Cascade)
+
+  @@index([llmId], map: "idx_assistant_executions_llm_id")
+  @@index([status], map: "idx_assistant_executions_status")
+  @@index([createdAt], map: "idx_assistant_executions_created_at")
+  @@map("AssistantExecutions")
+}
+
+model Tag {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  color     String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  memos     MemoTag[]
+
+  @@index([name], map: "idx_tags_name")
+  @@map("Tags")
+}
