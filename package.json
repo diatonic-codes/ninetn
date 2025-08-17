@@ -2,14 +2,14 @@
   "name": "ninetn",
   "private": true,
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LLM-powered memo application",
   "author": "Diatonic code",
   "type": "module",
   "main": "main.js",
   "scripts": {
     "dev": "vite dev",
-    "build": "prisma generate && vite build",
+    "build": "prisma generate && npm run licenses:generate && vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@langchain/anthropic": "^0.3.24",
+    "@langchain/core": "^0.3.71",
     "@langchain/google-genai": "^0.2.9",
     "@langchain/langgraph": "^0.3.12",
     "@langchain/mcp-adapters": "^0.5.3",
@@ -97,6 +98,7 @@
     "mac": {
       "icon": "icons/mac/icon.icns",
       "category": "public.app-category.productivity",
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
       "target": [
         {
           "target": "default",
