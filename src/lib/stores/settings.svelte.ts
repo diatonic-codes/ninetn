@@ -16,6 +16,8 @@ export interface UserSettings {
     subSidebarWidth: number;
     /** サブサイドバーの表示状態 */
     subSidebarVisible: boolean;
+    /** サブサイドバーのアクティブタブ */
+    subSidebarActiveTab: 'info' | 'assistant';
   };
 
   // 現在選択中のモデル設定
@@ -41,6 +43,7 @@ const defaultSettings: UserSettings = {
     navigationSidebarWidth: 240,
     subSidebarWidth: 320,
     subSidebarVisible: true,
+    subSidebarActiveTab: 'assistant',
   },
   model: {
     currentModelId: 'model_1', // デフォルトモデル（データベース内のModelsテーブルのID）

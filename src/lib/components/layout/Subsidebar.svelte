@@ -2,7 +2,6 @@
 import AssistantTab from '$lib/components/assistant/AssistantTab.svelte';
 import InfoTab from './InfoTab.svelte';
 import { settingsStore } from '$lib/stores/settings.svelte';
-import { browser } from '$app/environment';
 import type { Memo } from '@prisma/client';
 
 // プロパティ定義
@@ -22,13 +21,8 @@ let {
   onMessageSaved?: (content: string) => void;
 }>();
 
-// タブ状態 - localStorageから復元
-const getStoredActiveTab = (): string => {
-  if (!browser) return 'assistant';
-  return localStorage.getItem('ninetn-subsidebar-active-tab') || 'assistant';
-};
-
-let activeTab = $state(getStoredActiveTab());
+// タブ状態
+let activeTab = $derived(settingsStore.settings.appearance.subSidebarActiveTab);
 
 // リサイズ関連の状態
 let isResizing = $state(false);
@@ -48,13 +42,8 @@ function closeSidebar() {
 }
 
 // タブ切り替え
-function switchTab(tab: string) {
-  activeTab = tab;
-
-  // localStorageに保存
-  if (browser) {
-    localStorage.setItem('ninetn-subsidebar-active-tab', tab);
-  }
+function switchTab(tab: 'info' | 'assistant') {
+  settingsStore.updateSetting('appearance.subSidebarActiveTab', tab);
 }
 
 // リサイズ開始

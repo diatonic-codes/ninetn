@@ -12,8 +12,8 @@ import type { Memo } from '@prisma/client';
 
 // レスポンシブ状態
 let isMobile = $state(false);
-let sidebarOpen = $state(true);
-let subSidebarVisible = $state(settingsStore.settings.appearance.subSidebarVisible);
+let navigationSidebarVisible = $state(true);
+let subSidebarVisible = $derived(settingsStore.settings.appearance.subSidebarVisible);
 
 // アクティブチャンネル情報
 let activeChannelId = $derived<string | null>(channelStore.activeChannelId);
@@ -35,27 +35,24 @@ let mobileMediaQuery: MediaQueryList;
 
 // サイドバーの開閉
 function toggleSidebar() {
-  sidebarOpen = !sidebarOpen;
+  navigationSidebarVisible = !navigationSidebarVisible;
 }
 
 // コンテキストサイドバーの開閉
 function toggleContextSidebar() {
-  subSidebarVisible = !subSidebarVisible;
-  // 状態を設定ストアに保存
-  settingsStore.updateSetting('appearance.subSidebarVisible', subSidebarVisible);
+  const newVisibility = !subSidebarVisible;
+  settingsStore.updateSetting('appearance.subSidebarVisible', newVisibility);
 }
 
 // サイドバーを閉じる
 function closeSidebar() {
   if (isMobile) {
-    sidebarOpen = false;
+    navigationSidebarVisible = false;
   }
 }
 
 // コンテキストサイドバーを閉じる
 function closeContextSidebar() {
-  subSidebarVisible = false;
-  // 状態を設定ストアに保存
   settingsStore.updateSetting('appearance.subSidebarVisible', false);
 }
 
@@ -80,6 +77,38 @@ function handleKeyDown(event: KeyboardEvent) {
     // NavigationSidebarの検索モーダルを開く
     navigationSidebarRef?.openSearchModal();
   }
+
+  // Ctrl+I で InfoTab を開く/SubSidebar を閉じる
+  if ((event.metaKey || event.ctrlKey) && event.key === 'i') {
+    event.preventDefault();
+    const currentTab = settingsStore.settings.appearance.subSidebarActiveTab;
+    const isVisible = settingsStore.settings.appearance.subSidebarVisible;
+
+    if (isVisible && currentTab === 'info') {
+      // InfoTabが既に開いている場合はSubSidebarを閉じる
+      settingsStore.updateSetting('appearance.subSidebarVisible', false);
+    } else {
+      // InfoTabを開く
+      settingsStore.updateSetting('appearance.subSidebarActiveTab', 'info');
+      settingsStore.updateSetting('appearance.subSidebarVisible', true);
+    }
+  }
+
+  // Ctrl+O で AssistantTab を開く/SubSidebar を閉じる
+  if ((event.metaKey || event.ctrlKey) && event.key === 'o') {
+    event.preventDefault();
+    const currentTab = settingsStore.settings.appearance.subSidebarActiveTab;
+    const isVisible = settingsStore.settings.appearance.subSidebarVisible;
+
+    if (isVisible && currentTab === 'assistant') {
+      // AssistantTabが既に開いている場合はSubSidebarを閉じる
+      settingsStore.updateSetting('appearance.subSidebarVisible', false);
+    } else {
+      // AssistantTabを開く
+      settingsStore.updateSetting('appearance.subSidebarActiveTab', 'assistant');
+      settingsStore.updateSetting('appearance.subSidebarVisible', true);
+    }
+  }
 }
 
 // ウィンドウサイズの変更を検知
@@ -89,7 +118,7 @@ function handleResize() {
 
     // モバイルでない場合はサイドバーを開く
     if (!isMobile) {
-      sidebarOpen = true;
+      navigationSidebarVisible = true;
     }
   }
 }
@@ -133,7 +162,7 @@ onMount(() => {
   <!-- ナビゲーションサイドバー -->
   <NavigationSidebar
     bind:this={navigationSidebarRef}
-    isOpen={sidebarOpen}
+    isOpen={navigationSidebarVisible}
     isMobile={isMobile}
     onClose={closeSidebar}
     onMemoSelect={handleMemoSelect}
