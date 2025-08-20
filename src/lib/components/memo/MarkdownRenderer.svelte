@@ -205,58 +205,56 @@ $effect(() => {
 }
 
 /* ダークモード対応 */
-@media (prefers-color-scheme: dark) {
-  :global(.markdown-content a) {
-    color: #60a5fa;
-  }
+:global(.dark .markdown-content a) {
+  color: #60a5fa;
+}
 
-  :global(.markdown-content a:hover) {
-    color: #93c5fd;
-    border-bottom-color: #60a5fa;
-  }
+:global(.dark .markdown-content a:hover) {
+  color: #93c5fd;
+  border-bottom-color: #60a5fa;
+}
 
-  :global(.markdown-content code) {
-    background-color: #374151;
-    color: #f87171;
-  }
+:global(.dark .markdown-content code) {
+  background-color: #374151;
+  color: #f87171;
+}
 
-  :global(.markdown-content pre) {
-    background-color: #374151;
-  }
+:global(.dark .markdown-content pre) {
+  background-color: #374151;
+}
 
-  :global(.markdown-content pre code) {
-    color: inherit;
-  }
+:global(.dark .markdown-content pre code) {
+  color: inherit;
+}
 
-  :global(.markdown-content blockquote) {
-    border-left-color: #4b5563;
-    color: #9ca3af;
-  }
+:global(.dark .markdown-content blockquote) {
+  border-left-color: #4b5563;
+  color: #9ca3af;
+}
 
-  :global(.markdown-content th) {
-    background-color: #374151;
-    border-color: #4b5563;
-  }
+:global(.dark .markdown-content th) {
+  background-color: #374151;
+  border-color: #4b5563;
+}
 
-  :global(.markdown-content td) {
-    border-color: #4b5563;
-  }
+:global(.dark .markdown-content td) {
+  border-color: #4b5563;
+}
 
-  :global(.markdown-content tr:nth-child(even)) {
-    background-color: #374151;
-  }
+:global(.dark .markdown-content tr:nth-child(even)) {
+  background-color: #374151;
+}
 
-  :global(.markdown-content hr) {
-    border-top-color: #4b5563;
-  }
+:global(.dark .markdown-content hr) {
+  border-top-color: #4b5563;
+}
 
-  /* ダークモード時のタスクリスト */
-  :global(.markdown-content input[type="checkbox"]) {
-    accent-color: #10b981; /* ダークモード時のチェックマークをより明るい緑色に */
-  }
+/* ダークモード時のタスクリスト */
+:global(.dark .markdown-content input[type="checkbox"]) {
+  accent-color: #10b981; /* ダークモード時のチェックマークをより明るい緑色に */
+}
 
-  :global(.markdown-content input[type="checkbox"]:checked + *) {
-    color: #6b7280; /* ダークモード時のチェック済みテキスト */
-  }
+:global(.dark .markdown-content input[type="checkbox"]:checked + *) {
+  color: #6b7280; /* ダークモード時のチェック済みテキスト */
 }
 </style>
